@@ -28,6 +28,7 @@ class PingPong(PaiaGame):
         self._game_status = GameStatus.GAME_ALIVE
         self._ball_served = False
         self._ball_served_frame = 0
+        self._point_pending_reset = False
         self._init_vel = init_vel
         self.scene = Scene(width=1000, height=500, color="#73A343", bias_x=0, bias_y=0)
         self._create_init_scene()
@@ -52,6 +53,12 @@ class PingPong(PaiaGame):
         self._ball.stick_on_platform(self._platform_1P.rect, self._platform_2P.rect)
 
     def update(self, commands):
+        # 得分的下一幀才重置。這一幀開頭送出的場景仍是非 ALIVE，AI 會呼叫 reset()。
+        # 不回傳 RESET：one-shot 會把第一次 RESET 當成整場結束，執行器也會把進度幀編號歸零。
+        if self._point_pending_reset:
+            self.reset()
+            return None
+
         ai_1p_cmd = commands[get_ai_name(0)]
         ai_2p_cmd = commands[get_ai_name(1)]
         command_1P = (PlatformAction(ai_1p_cmd)
@@ -69,12 +76,14 @@ class PingPong(PaiaGame):
         else:
             self._ball_moving()
 
-        if self.get_game_status() != GameStatus.GAME_ALIVE:
-            if self._game_over(self.get_game_status()):
+        status = self.get_game_status()
+        if status != GameStatus.GAME_ALIVE:
+            if self._game_over(status):
                 self._print_result()
                 self._game_status = GameStatus.GAME_OVER
                 return "QUIT"
-            return "RESET"
+            self._point_pending_reset = True
+            return None
 
         if not self.is_running:
             return "QUIT"
@@ -174,6 +183,7 @@ class PingPong(PaiaGame):
         self._game_status = GameStatus.GAME_ALIVE
         self._ball_served = False
         self._ball_served_frame = 0
+        self._point_pending_reset = False
         self._ball.reset()
         self._platform_1P.reset()
         self._platform_2P.reset()

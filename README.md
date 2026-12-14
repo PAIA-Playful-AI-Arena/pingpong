@@ -33,8 +33,7 @@ game = PingPong(difficulty="HARD", game_over_score=5,user_num=2,init_vel=7)
 - `difficulty`：遊戲難度
     - `NORMAL`：加入切球機制
     - `HARD`：加入切球機制與障礙物
-- `game_over_score`：指定遊戲結束的分數。當任一方得到指定的分數時，就結束遊戲。預設是 `3`，但如果啟動遊戲時有指定 `-1`
-  選項，則結束分數會是 `1`。
+- `game_over_score`：指定遊戲結束的分數。當任一方得到指定的分數時，就結束遊戲。預設是 `3`。每一分之間遊戲會自己重置並繼續，只有達到這個分數才結束。
 - `init_vel`：設定初始球的 `X` 與 `Y` 速度。 預設為 `7`。
 
 # 玩法
